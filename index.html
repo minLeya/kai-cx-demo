@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KAI CX Demo — локальная проверка</title>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #f5f7fa; padding: 24px; display: grid; gap: 16px; }
+    </style>
+  </head>
+  <body>
+    <h1>Три виджета из одного client extension</h1>
+
+    <!-- Один и тот же виджет с разными атрибутами -->
+    <kai-hello name="Главная страница"></kai-hello>
+    <kai-hello name="Новости"></kai-hello>
+
+    <kai-counter></kai-counter>
+
+    <!-- Локально запрос упадёт (нет Liferay) — увидишь состояние ошибки.
+         На портале подставь реальный эндпоинт. -->
+    <kai-api-list endpoint="/o/c/newses/"></kai-api-list>
+
+    <script type="module" src="/src/entries/hello.tsx"></script>
+    <script type="module" src="/src/entries/counter.tsx"></script>
+    <script type="module" src="/src/entries/api-list.tsx"></script>
+  </body>
+</html>

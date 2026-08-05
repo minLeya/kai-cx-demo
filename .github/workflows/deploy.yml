@@ -1,0 +1,54 @@
+# CI/CD этаж 1: каждый пуш в main автоматически собирает проект
+# и публикует dist/ на GitHub Pages.
+#
+# Требование: в настройках репозитория Settings → Pages → Source
+# должно стоять "GitHub Actions" (не "Deploy from a branch").
+name: Build and deploy to Pages
+
+on:
+  push:
+    branches: [main]
+  # кнопка ручного запуска на вкладке Actions — удобно для проверки
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# два пуша подряд не толкаются: деплоится всегда последний
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # npm ci вместо npm install: ставит ровно то, что в package-lock.json
+      - run: npm ci
+
+      # tsc проверит типы, vite соберёт dist/.
+      # Если типы сломаны — workflow упадёт и деплоя не будет.
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

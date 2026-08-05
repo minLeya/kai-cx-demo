@@ -1,0 +1,52 @@
+# CI/CD этаж 2: каждый пуш в main собирает Liferay client-extension zip (LUFFA)
+# и сохраняет его как артефакт. Последний шаг (доставка в кластер) добавляется,
+# когда админы дадут доступ — см. закомментированный блок внизу.
+name: Build Liferay client extension
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # build (vite → dist/) + build-luffa.mjs (→ build/kai-cx-demo.zip)
+      - run: npm run luffa
+
+      # 3. zip доступен для скачивания на вкладке Actions → этот run → Artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kai-cx-demo-luffa
+          path: build/kai-cx-demo.zip
+
+      # --- ШАГ ДОСТАВКИ (раскомментировать, когда админы дадут доступ) ---
+      #
+      # Вариант kubectl (если дадут kubeconfig как secret KUBE_CONFIG):
+      #
+      # - uses: azure/setup-kubectl@v4
+      # - run: |
+      #     echo "${{ secrets.KUBE_CONFIG }}" > kubeconfig
+      #     export KUBECONFIG=kubeconfig
+      #     POD=$(kubectl get pod -n <namespace> -l <селектор liferay> -o name | head -1)
+      #     kubectl cp build/kai-cx-demo.zip <namespace>/${POD#pod/}:/opt/liferay/osgi/client-extensions/
+      #
+      # Вариант scp (если дадут volume-хост как SSH):
+      #
+      # - uses: appleboy/scp-action@v0.1.7
+      #   with:
+      #     host: ${{ secrets.DEPLOY_HOST }}
+      #     username: ${{ secrets.DEPLOY_USER }}
+      #     key: ${{ secrets.DEPLOY_KEY }}
+      #     source: build/kai-cx-demo.zip
+      #     target: /opt/liferay/osgi/client-extensions/

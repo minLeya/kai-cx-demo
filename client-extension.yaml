@@ -1,0 +1,29 @@
+# Один client extension — три виджета.
+# Замени https://static.example.ru/kai-cx-demo на свой хостинг бандлов.
+assemble:
+    - from: dist
+      into: static
+
+kai-hello:
+    name: KAI Hello
+    type: customElement
+    htmlElementName: kai-hello
+    useESM: true
+    urls:
+        - hello.js
+
+kai-counter:
+    name: KAI Counter
+    type: customElement
+    htmlElementName: kai-counter
+    useESM: true
+    urls:
+        - counter.js
+
+kai-api-list:
+    name: KAI API List
+    type: customElement
+    htmlElementName: kai-api-list
+    useESM: true
+    urls:
+        - api-list.js
